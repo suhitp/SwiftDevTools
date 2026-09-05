@@ -35,6 +35,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.SwiftDevToolsDemo
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
+        OTHER_LDFLAGS: "$(inherited) -Xlinker -interposable"
+        EMIT_FRONTEND_COMMAND_LINES: YES
 
 packages:
   SwiftDevTools:

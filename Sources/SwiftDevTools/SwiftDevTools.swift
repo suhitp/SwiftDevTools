@@ -1,6 +1,5 @@
 import Pulse
-
-@_exported import Inject
+import Inject
 
 /// One-line Debug setup for SwiftDevTools.
 ///
@@ -19,7 +18,6 @@ public enum SwiftDevTools {
     #endif
 }
 
-#if DEBUG
 #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
 import SwiftUI
 import PulseUI
@@ -38,11 +36,14 @@ public struct DebugConsoleButton: View {
     public init() {}
 
     public var body: some View {
+        #if DEBUG
         Button("View Logs") { showConsole = true }
             .sheet(isPresented: $showConsole) {
                 ConsoleView()
             }
+        #else
+        EmptyView()
+        #endif
     }
 }
-#endif
 #endif

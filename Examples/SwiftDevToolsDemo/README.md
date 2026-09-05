@@ -36,15 +36,17 @@ View (PostListView) ──binds──▶ ViewModel (PostListViewModel) ──cal
 
 ## Activate the tools
 
-**Hot reload:**
-1. Launch `/Applications/InjectionNext.app` from the menu bar
-2. Choose "Launch Xcode" from its menu
-3. Re-open this project in that Xcode instance
-4. Run the app, then edit any `.swift` view and press ⌘S — the simulator updates live
+**Hot reload (Inject):**
+1. The demo already has the required linker flags (`-Xlinker -interposable`, `EMIT_FRONTEND_COMMAND_LINES = YES`) set in `project.yml`
+2. Launch `/Applications/InjectionNext.app` from the menu bar
+3. Choose **Launch Xcode** from its menu (this re-launches Xcode with injection enabled)
+4. Re-open this project in that Xcode instance
+5. Run the app, then edit any `.swift` view and press ⌘S — the simulator updates live
 
-**Network logs:**
+**Debug console (Pulse):**
 - Tap "View Logs" in the app toolbar to see the captured API request
 - Or open Pulse Pro on your Mac for real-time remote logging
+- `SwiftDevTools.enable()` is called in `SwiftDevToolsDemoApp.init()` — this registers Pulse as the URLSession logger automatically
 
 **Chisel at breakpoints:**
 - Add a breakpoint in `PostAPIServiceImpl.fetchPosts`

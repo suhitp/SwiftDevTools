@@ -34,14 +34,18 @@ struct PostListView: View {
     @ViewBuilder
     private var content: some View {
         switch viewModel.state {
-        case .idle, .loading where viewModel.posts.isEmpty:
-            ProgressView("Loading…")
-
-        case .loaded, .loading:
-            List(viewModel.posts) { post in
-                PostRow(post: post)
+        case .idle, .loading:
+            if viewModel.posts.isEmpty {
+                ProgressView("Loading…")
             }
-            .refreshable { viewModel.loadPosts() }
+        case .loaded:
+            ProgressView("Loading…")
+//            List(viewModel.posts) { post in
+//                PostRow(post: post)
+//            }
+//            .listStyle(.plain)
+//            .background(.green)
+//            .refreshable { viewModel.loadPosts() }
 
         case .empty:
             ContentUnavailableView("No Posts", systemImage: "tray")
@@ -64,7 +68,7 @@ struct PostRow: View {
             Text(post.body)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
+                .lineLimit(4)
         }
         .padding(.vertical, 4)
         .enableInjection()
