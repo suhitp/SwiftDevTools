@@ -1,0 +1,6 @@
+// .gitignore for iOSDevTools
+.DS_Store
+.build/
+*.xcuserdata/
+DerivedData/
+.swiftpm/

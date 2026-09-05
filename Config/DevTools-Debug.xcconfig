@@ -1,0 +1,7 @@
+// Include this xcconfig in your app target's Debug configuration
+// (Xcode → Project → Info → Configurations → Based on Configuration File),
+// or copy the two settings below into your target's Build Settings.
+
+// Required for Inject hot reload in Debug.
+OTHER_LDFLAGS = $(inherited) -Xlinker -interposable
+EMIT_FRONTEND_COMMAND_LINES = YES
