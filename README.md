@@ -1,4 +1,4 @@
-# iOSDevTools
+# SwiftDevTools
 
 One package + one script to speed up daily iOS development: hot reload, network logs, and debugger helpers — all Debug-only, zero Release footprint.
 
@@ -18,11 +18,11 @@ One package + one script to speed up daily iOS development: hot reload, network 
 ./Scripts/ios-dev-bootstrap.sh
 ```
 
-Installs CLI tools, wires Chisel into LLDB, and tells you which GUI apps (InjectionNext, Proxyman, RocketSim) are missing. Safe to re-run.
+Installs CLI tools, wires Chisel into LLDB, downloads InjectionNext, and tells you which GUI apps (Proxyman, RocketSim) are missing. Safe to re-run.
 
 ## Project setup (once per app)
 
-1. **Add the package.** Xcode → File → Add Package → this repo URL → `DevTools` on your app target. (SPM projects: add `.package(url: "<this-repo>", from: "0.1.0")` + `.product(name: "DevTools", package: "iOSDevTools")`.)
+1. **Add the package.** Xcode → File → Add Package → this repo URL → `DevTools` on your app target. (SPM projects: add `.package(url: "<this-repo>", from: "0.1.0")` + `.product(name: "DevTools", package: "SwiftDevTools")`.)
 2. **Debug linker flags for Inject.** Base your Debug configuration on `Config/DevTools-Debug.xcconfig`, or set manually: `OTHER_LDFLAGS += -Xlinker -interposable`, user-defined `EMIT_FRONTEND_COMMAND_LINES = YES`.
 3. **Enable logging.** In your `@main` App init:
    ```swift
@@ -57,3 +57,19 @@ Installs CLI tools, wires Chisel into LLDB, and tells you which GUI apps (Inject
 - `Config/DevTools-Debug.xcconfig` — Debug-only linker settings for Inject
 - `Scripts/ios-dev-bootstrap.sh` — machine setup (idempotent)
 - `Docs/` — deeper guides
+
+## Credits
+
+This project wraps and configures these excellent open source tools — all the heavy lifting is theirs:
+
+- **[Inject](https://github.com/krzysztofzablocki/Inject)** by Krzysztof Zablocki — hot reloading for Swift. No-op in Release, so you can leave it in forever.
+- **[InjectionNext](https://github.com/johnno1962/InjectionNext)** by John Holdsworth — the macOS app that powers the injection. Fourth evolution of the original InjectionIII.
+- **[Pulse](https://github.com/kean/Pulse)** by Alexander Grebenyuk — network logger and debug console. Native SwiftUI, on-device or via Pulse Pro.
+- **[Chisel](https://github.com/facebook/chisel)** by Facebook — LLDB commands that make breakpoints actually useful (`pviews`, `pvc`, `border`, `visualize`).
+- **[simslim](https://github.com/MobAI-App/simslim)** by MobAI — strips unused simulator daemons so you can run 4x more sims per Mac.
+- **[xcbeautify](https://github.com/co1ncidence/xcbeautify)** — turns noisy xcodebuild output into readable diagnostics.
+- **[swiftlint](https://github.com/realm/SwiftLint)** by Realm — Swift linting.
+- **[Proxyman](https://proxyman.com/)** — HTTP debugging proxy (optional, GUI).
+- **[RocketSim](https://www.rocketsim.app/)** — simulator productivity tools (optional, GUI).
+
+Built and maintained by [Suhit Patil](https://github.com/suhitp).
