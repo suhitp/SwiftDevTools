@@ -16,9 +16,9 @@ A minimal SwiftUI app in MVI architecture showing how SwiftDevTools wires into a
 ```
 View (PostListView) ──binds──▶ ViewModel (PostListViewModel) ──calls──▶ Repository (PostRepositoryImpl)
         │                              │                                       │
-   @Bindable                        @Observable                               │
-                                                                    Service (PostAPIServiceImpl)
-                                                                         URLSession (logged by Pulse)
+     @State                         @Observable                               │
+                                                                     Service (PostAPIServiceImpl)
+                                                                      URLSession (injected, logged by Pulse)
 ```
 
 ## Requirements
@@ -68,10 +68,10 @@ final class PostListViewModel {
 }
 ```
 
-**PostListView** — `@Bindable` for Observation, `@ObserveInjection` for hot reload:
+**PostListView** — `@State` for Observation (owns the VM), `@ObserveInjection` for hot reload:
 ```swift
 struct PostListView: View {
-    @Bindable var viewModel: PostListViewModel
+    @State private var viewModel: PostListViewModel
     @ObserveInjection var inject
 
     var body: some View {
@@ -79,14 +79,14 @@ struct PostListView: View {
             .enableInjection()
             .task { viewModel.loadPosts() }
     }
+}
+```
 
-    @ViewBuilder private var content: some View {
-        switch viewModel.state {
-        case .loaded: List(viewModel.posts) { ... }
-        case .error(let message): ErrorView(message: message, retry: viewModel.loadPosts)
-        ...
-        }
-    }
+**PostAPIService** — URLSession injected for testability:
+```swift
+struct PostAPIServiceImpl: PostAPIService {
+    private let session: URLSession
+    init(session: URLSession = .shared) { self.session = session }
 }
 ```
 
@@ -109,7 +109,7 @@ SwiftDevToolsDemo/
 ├── README.md                          # This file
 └── SwiftDevToolsDemo/
     ├── SwiftDevToolsDemoApp.swift     # @main + SwiftDevTools.enable()
-    ├── PostListView.swift             # View + @Bindable + @ObserveInjection
+    ├── PostListView.swift             # View + @State + @ObserveInjection
     ├── PostListViewModel.swift        # @Observable ViewModel + enum ViewState
     ├── PostRepository.swift           # Protocol + Impl (injected)
     ├── PostAPIService.swift           # Protocol + Impl (URLSession)
@@ -118,7 +118,7 @@ SwiftDevToolsDemo/
 
 ## Key patterns
 
-- **Observation framework**: `@Observable` macro on ViewModel, `@Bindable` in view — no `@Published` or `@StateObject`
+- **Observation framework**: `@Observable` macro on ViewModel, `@State` in view — no `@Published` or `@StateObject`
 - **MVI**: View binds to ViewModel, ViewModel holds enum ViewState
 - **Protocol injection**: `PostRepository` protocol, `PostRepositoryImpl` injected via init
 - **Enum ViewState**: `.idle`, `.loading`, `.loaded`, `.empty`, `.error(String)` — exhaustive switching in view
