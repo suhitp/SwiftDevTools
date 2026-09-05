@@ -1,7 +1,7 @@
 // PostRepository.swift
 import Foundation
 
-protocol PostRepository {
+protocol PostRepository: Sendable {
     func fetchPosts() async throws -> [Post]
 }
 

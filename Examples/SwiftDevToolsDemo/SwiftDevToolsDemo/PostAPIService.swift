@@ -1,7 +1,7 @@
 // PostAPIService.swift
 import Foundation
 
-protocol PostAPIService {
+protocol PostAPIService: Sendable {
     func fetchPosts() async throws -> [Post]
 }
 

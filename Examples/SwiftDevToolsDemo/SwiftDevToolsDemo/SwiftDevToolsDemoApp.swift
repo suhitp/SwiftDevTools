@@ -6,7 +6,6 @@ import SwiftDevTools
 struct SwiftDevToolsDemoApp: App {
     init() {
         SwiftDevTools.enable()
-        InjectConfiguration.animation = .interactiveSpring()
     }
 
     var body: some Scene {

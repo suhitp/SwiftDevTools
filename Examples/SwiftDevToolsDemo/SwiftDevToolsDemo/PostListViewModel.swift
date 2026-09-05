@@ -27,6 +27,7 @@ final class PostListViewModel {
 
         state = .loading
 
+        let repository = repository
         Task {
             do {
                 let fetched = try await repository.fetchPosts()

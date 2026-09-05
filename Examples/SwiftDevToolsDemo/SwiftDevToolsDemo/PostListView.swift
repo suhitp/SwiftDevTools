@@ -19,7 +19,7 @@ struct PostListView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         #if DEBUG
-                        SwiftDevTools.DebugConsoleButton()
+                        DebugConsoleButton()
                         #endif
                     }
                     ToolbarItem(placement: .topBarLeading) {
