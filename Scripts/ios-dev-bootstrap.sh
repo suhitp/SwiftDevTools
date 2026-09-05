@@ -50,16 +50,18 @@ else
   echo "ok   wired chisel into ~/.lldbinit (restart Xcode to pick it up)"
 fi
 
-# --- 4. GUI tool report (manual installs / App Store) ---
-check_app() {
-  if [[ -d "/Applications/$1.app" ]]; then
-    echo "ok   $1 installed"
-  else
-    echo ".... $1 not found in /Applications ($2)"
-  fi
-}
-check_app "InjectionNext" "hot reload backend — https://github.com/johnno1962/InjectionIII/releases"
-check_app "Proxyman" "network proxy — https://proxyman.com (also: brew install --cask proxyman)"
-check_app "RocketSim" "simulator tools — https://www.rocketsim.app"
+# --- 4. InjectionNext (hot reload backend) ---
+if [[ -d "/Applications/InjectionNext.app" ]]; then
+  echo "ok   InjectionNext already installed"
+else
+  echo "install InjectionNext (hot reload backend)..."
+  TMPDIR=$(mktemp -d)
+  # Latest stable release zip — arm64
+  curl -fsSL "https://github.com/johnno1962/InjectionNext/releases/latest/download/InjectionNext-2.0.1.zip" -o "$TMPDIR/InjectionNext.zip"
+  unzip -q "$TMPDIR/InjectionNext.zip" -d "$TMPDIR"
+  mv "$TMPDIR/InjectionNext.app" /Applications/InjectionNext.app
+  rm -rf "$TMPDIR"
+  echo "ok   installed InjectionNext — launch it from /Applications and open your workspace"
+fi
 
 echo "==> done. Next: add the DevTools SPM package to your app target (see README)."
