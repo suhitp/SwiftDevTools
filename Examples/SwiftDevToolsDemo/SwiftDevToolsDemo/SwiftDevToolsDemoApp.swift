@@ -5,13 +5,13 @@ import SwiftDevTools
 @main
 struct SwiftDevToolsDemoApp: App {
     init() {
-        SwiftDevTools.enable() // no-op in Release — safe to commit
+        SwiftDevTools.enable()
         InjectConfiguration.animation = .interactiveSpring()
     }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            PostListView()
         }
     }
 }

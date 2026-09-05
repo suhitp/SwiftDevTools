@@ -1,23 +1,35 @@
 # SwiftDevTools Demo
 
-A minimal SwiftUI app showing how SwiftDevTools wires into a real project.
+A minimal SwiftUI app in MVI architecture showing how SwiftDevTools wires into a real project.
 
 ## What it demonstrates
 
 - **Inject hot reload** — edit any view and save (⌘S), changes appear instantly on the simulator without rebuilding
 - **Pulse network logging** — tap "View Logs" in the top-right to see the JSONPlaceholder API request/response
+- **Protocol-based dependency injection** — `PostRepository` protocol with `PostRepositoryImpl` injected into the ViewModel
+- **Enum-driven ViewState** — single source of truth for all view states
 - **Debug-only safety** — all dev tools compile to no-ops in Release builds
+
+## Architecture
+
+```
+View (PostListView) ──binds──▶ ViewModel (PostListViewModel) ──calls──▶ Repository (PostRepositoryImpl)
+                                     │                                       │
+                                  @Published                               │
+                                  ViewState                                ▼
+                                  .idle                               Service (PostAPIServiceImpl)
+                                  .loaded                                  │
+                                  .loading                            URLSession (logged by Pulse)
+                                  .empty
+                                  .error(String)
+```
 
 ## Run it
 
 1. Create a new iOS App project in Xcode (SwiftUI, iOS 16+)
 2. Add SwiftDevTools: File → Add Package Dependencies → `https://github.com/suhitp/SwiftDevTools.git`
-3. Replace the generated files with the ones in this folder:
-   - `SwiftDevToolsDemoApp.swift` → replaces `App.swift`
-   - `ContentView.swift` → replaces `ContentView.swift`
-   - `Post.swift` → new file
-4. Delete the generated `Info.plist` entry (the demo's Info.plist is optional)
-5. Build and run (⌘R) on any iOS Simulator
+3. Replace the generated files with the ones in this folder
+4. Build and run (⌘R) on any iOS Simulator
 
 ## Activate the tools
 
@@ -32,51 +44,77 @@ A minimal SwiftUI app showing how SwiftDevTools wires into a real project.
 - Or open Pulse Pro on your Mac for real-time remote logging
 
 **Chisel at breakpoints:**
-- Add a breakpoint in `PostService.fetchPosts`
+- Add a breakpoint in `PostAPIServiceImpl.fetchPosts`
 - When hit, run `(lldb) pviews` in the console to inspect the view hierarchy
+
+## Code walkthrough
+
+**PostListViewModel** — single source of truth with enum-driven state:
+```swift
+@MainActor
+final class PostListViewModel: ObservableObject {
+    enum ViewState: Equatable {
+        case idle, loading, loaded, empty, case error(String)
+    }
+
+    @Published private(set) var state: ViewState = .idle
+    @Published private(set) var posts: [Post] = []
+
+    init(repository: PostRepository = PostRepositoryImpl()) { ... }
+}
+```
+
+**PostRepository** — protocol + implementation:
+```swift
+protocol PostRepository {
+    func fetchPosts() async throws -> [Post]
+}
+
+struct PostRepositoryImpl: PostRepository {
+    private let service: PostAPIService
+    func fetchPosts() async throws -> [Post] { try await service.fetchPosts() }
+}
+```
+
+**PostListView** — binds to ViewModel, `@ObserveInjection` for hot reload:
+```swift
+struct PostListView: View {
+    @StateObject private var viewModel: PostListViewModel
+    @ObserveInjection var inject
+
+    var body: some View {
+        content
+            .enableInjection()
+    }
+
+    @ViewBuilder private var content: some View {
+        switch viewModel.state {
+        case .loaded: List(viewModel.posts) { ... }
+        case .error(let message): ErrorView(message: message, retry: viewModel.loadPosts)
+        ...
+        }
+    }
+}
+```
 
 ## Layout
 
 ```
 SwiftDevToolsDemo/
-├── README.md                    # This file
+├── README.md                          # This file
 └── SwiftDevToolsDemo/
-    ├── SwiftDevToolsDemoApp.swift   # @main entry point + SwiftDevTools.enable()
-    ├── ContentView.swift            # List with @ObserveInjection + .enableInjection()
-    ├── Post.swift                   # Model + URLSession fetch (logged by Pulse)
-    └── Info.plist
+    ├── SwiftDevToolsDemoApp.swift     # @main + SwiftDevTools.enable()
+    ├── PostListView.swift             # View + @ObserveInjection
+    ├── PostListViewModel.swift        # ViewModel + enum ViewState
+    ├── PostRepository.swift           # Protocol + Impl (injected)
+    ├── PostAPIService.swift           # Protocol + Impl (URLSession)
+    └── Post.swift                     # Model
 ```
 
-## Code walkthrough
+## Key patterns
 
-**SwiftDevToolsDemoApp.swift** — the entry point:
-```swift
-import SwiftUI
-import SwiftDevTools
-
-@main
-struct SwiftDevToolsDemoApp: App {
-    init() {
-        SwiftDevTools.enable() // no-op in Release — safe to commit
-        InjectConfiguration.animation = .interactiveSpring()
-    }
-    // ...
-}
-```
-
-**ContentView.swift** — each view you iterate on gets two lines:
-```swift
-struct ContentView: View {
-    @ObserveInjection var inject  // ← add this
-
-    var body: some View {
-        VStack { /* ... */ }
-            .enableInjection()  // ← add this
-    }
-}
-```
-
-**Post.swift** — Pulse automatically captures any `URLSession` request:
-```swift
-let (data, _) = try await URLSession.shared.data(from: url) // logged automatically
-```
+- **MVI**: View binds to ViewModel, ViewModel holds enum ViewState
+- **Protocol injection**: `PostRepository` protocol, `PostRepositoryImpl` injected via init
+- **Enum ViewState**: `.idle`, `.loading`, `.loaded`, `.empty`, `.error(String)` — exhaustive switching in view
+- **Debug-only**: `#if DEBUG` around dev tool calls; `SwiftDevTools.enable()` is a no-op in Release
+- **Inject hot reload**: `@ObserveInjection var inject` + `.enableInjection()` on each view you iterate on
