@@ -1,12 +1,13 @@
 # SwiftDevTools Demo
 
-A minimal SwiftUI app in MVI architecture showing how SwiftDevTools wires into a real project.
+A minimal SwiftUI app in MVI architecture showing how SwiftDevTools wires into a real project. Built with the Observation framework (iOS 17+) targeting iOS 18.
 
 ## What it demonstrates
 
-- **Inject hot reload** — edit any view and save (⌘S), changes appear instantly on the simulator without rebuilding
-- **Pulse network logging** — tap "View Logs" in the top-right to see the JSONPlaceholder API request/response
-- **Protocol-based dependency injection** — `PostRepository` protocol with `PostRepositoryImpl` injected into the ViewModel
+- **Observation framework** — `@Observable` ViewModel, no `@Published` or `@StateObject`
+- **Inject hot reload** — edit any view and save (⌘S), changes appear instantly without rebuilding
+- **Pulse network logging** — tap "View Logs" to see the captured API request
+- **Protocol-based dependency injection** — `PostRepository` protocol with `PostRepositoryImpl` injected
 - **Enum-driven ViewState** — single source of truth for all view states
 - **Debug-only safety** — all dev tools compile to no-ops in Release builds
 
@@ -14,19 +15,21 @@ A minimal SwiftUI app in MVI architecture showing how SwiftDevTools wires into a
 
 ```
 View (PostListView) ──binds──▶ ViewModel (PostListViewModel) ──calls──▶ Repository (PostRepositoryImpl)
-                                     │                                       │
-                                  @Published                               │
-                                  ViewState                                ▼
-                                  .idle                               Service (PostAPIServiceImpl)
-                                  .loaded                                  │
-                                  .loading                            URLSession (logged by Pulse)
-                                  .empty
-                                  .error(String)
+        │                              │                                       │
+   @Bindable                        @Observable                               │
+                                                                    Service (PostAPIServiceImpl)
+                                                                         URLSession (logged by Pulse)
 ```
+
+## Requirements
+
+- iOS 18.0+
+- Xcode 16+
+- Swift 6+
 
 ## Run it
 
-1. Create a new iOS App project in Xcode (SwiftUI, iOS 16+)
+1. Create a new iOS App project in Xcode (SwiftUI, iOS 18+)
 2. Add SwiftDevTools: File → Add Package Dependencies → `https://github.com/suhitp/SwiftDevTools.git`
 3. Replace the generated files with the ones in this folder
 4. Build and run (⌘R) on any iOS Simulator
@@ -49,42 +52,32 @@ View (PostListView) ──binds──▶ ViewModel (PostListViewModel) ──cal
 
 ## Code walkthrough
 
-**PostListViewModel** — single source of truth with enum-driven state:
+**PostListViewModel** — `@Observable` with enum-driven state:
 ```swift
+@Observable
 @MainActor
-final class PostListViewModel: ObservableObject {
+final class PostListViewModel {
     enum ViewState: Equatable {
-        case idle, loading, loaded, empty, case error(String)
+        case idle, loading, loaded, empty, error(String)
     }
 
-    @Published private(set) var state: ViewState = .idle
-    @Published private(set) var posts: [Post] = []
+    private(set) var state: ViewState = .idle
+    private(set) var posts: [Post] = []
 
     init(repository: PostRepository = PostRepositoryImpl()) { ... }
 }
 ```
 
-**PostRepository** — protocol + implementation:
-```swift
-protocol PostRepository {
-    func fetchPosts() async throws -> [Post]
-}
-
-struct PostRepositoryImpl: PostRepository {
-    private let service: PostAPIService
-    func fetchPosts() async throws -> [Post] { try await service.fetchPosts() }
-}
-```
-
-**PostListView** — binds to ViewModel, `@ObserveInjection` for hot reload:
+**PostListView** — `@Bindable` for Observation, `@ObserveInjection` for hot reload:
 ```swift
 struct PostListView: View {
-    @StateObject private var viewModel: PostListViewModel
+    @Bindable var viewModel: PostListViewModel
     @ObserveInjection var inject
 
     var body: some View {
         content
             .enableInjection()
+            .task { viewModel.loadPosts() }
     }
 
     @ViewBuilder private var content: some View {
@@ -97,6 +90,18 @@ struct PostListView: View {
 }
 ```
 
+**PostRepository** — protocol + implementation:
+```swift
+protocol PostRepository {
+    func fetchPosts() async throws -> [Post]
+}
+
+struct PostRepositoryImpl: PostRepository {
+    private let service: PostAPIService = PostAPIServiceImpl()
+    func fetchPosts() async throws -> [Post] { try await service.fetchPosts() }
+}
+```
+
 ## Layout
 
 ```
@@ -104,8 +109,8 @@ SwiftDevToolsDemo/
 ├── README.md                          # This file
 └── SwiftDevToolsDemo/
     ├── SwiftDevToolsDemoApp.swift     # @main + SwiftDevTools.enable()
-    ├── PostListView.swift             # View + @ObserveInjection
-    ├── PostListViewModel.swift        # ViewModel + enum ViewState
+    ├── PostListView.swift             # View + @Bindable + @ObserveInjection
+    ├── PostListViewModel.swift        # @Observable ViewModel + enum ViewState
     ├── PostRepository.swift           # Protocol + Impl (injected)
     ├── PostAPIService.swift           # Protocol + Impl (URLSession)
     └── Post.swift                     # Model
@@ -113,6 +118,7 @@ SwiftDevToolsDemo/
 
 ## Key patterns
 
+- **Observation framework**: `@Observable` macro on ViewModel, `@Bindable` in view — no `@Published` or `@StateObject`
 - **MVI**: View binds to ViewModel, ViewModel holds enum ViewState
 - **Protocol injection**: `PostRepository` protocol, `PostRepositoryImpl` injected via init
 - **Enum ViewState**: `.idle`, `.loading`, `.loaded`, `.empty`, `.error(String)` — exhaustive switching in view

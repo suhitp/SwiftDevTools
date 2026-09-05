@@ -4,10 +4,10 @@ import SwiftDevTools
 import Inject
 
 struct PostListView: View {
-    @StateObject private var viewModel: PostListViewModel
+    @Bindable var viewModel: PostListViewModel
 
     init(viewModel: PostListViewModel = PostListViewModel()) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        self.viewModel = viewModel
     }
 
     @ObserveInjection var inject

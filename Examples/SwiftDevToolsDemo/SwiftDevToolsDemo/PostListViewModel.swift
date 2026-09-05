@@ -1,9 +1,10 @@
 // PostListViewModel.swift
 import Foundation
-import SwiftUI
+import Observation
 
+@Observable
 @MainActor
-final class PostListViewModel: ObservableObject {
+final class PostListViewModel {
     enum ViewState: Equatable {
         case idle
         case loading
@@ -12,8 +13,8 @@ final class PostListViewModel: ObservableObject {
         case error(String)
     }
 
-    @Published private(set) var state: ViewState = .idle
-    @Published private(set) var posts: [Post] = []
+    private(set) var state: ViewState = .idle
+    private(set) var posts: [Post] = []
 
     private let repository: PostRepository
 
