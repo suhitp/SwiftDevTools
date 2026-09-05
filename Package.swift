@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "iOSDevTools",
+    name: "SwiftDevTools",
     platforms: [
         .iOS(.v16),
         .macOS(.v14)
