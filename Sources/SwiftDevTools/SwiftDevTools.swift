@@ -2,7 +2,7 @@
 @_exported import Inject
 import Pulse
 
-/// One-line Debug setup for iOSDevTools.
+/// One-line Debug setup for SwiftDevTools.
 ///
 /// Call `DevTools.enable()` from your `@main` App init (or SceneDelegate).
 /// Everything compiles to a no-op in Release.

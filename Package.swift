@@ -8,7 +8,7 @@ let package = Package(
         .macOS(.v14)
     ],
     products: [
-        .library(name: "DevTools", targets: ["DevTools"])
+        .library(name: "SwiftDevTools", targets: ["SwiftDevTools"])
     ],
     dependencies: [
         .package(url: "https://github.com/krzysztofzablocki/Inject.git", from: "1.2.4"),
@@ -16,7 +16,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "DevTools",
+            name: "SwiftDevTools",
             dependencies: [
                 "Inject",
                 .product(name: "Pulse", package: "Pulse"),

@@ -1,5 +1,5 @@
 #!/bin/bash
-# ios-dev-bootstrap.sh — one-time machine setup for the iOSDevTools workflow.
+# ios-dev-bootstrap.sh — one-time machine setup for the SwiftDevTools workflow.
 # Installs CLI helpers, wires Chisel into LLDB, and reports on GUI tools.
 #
 # Usage:
@@ -21,7 +21,7 @@ fi
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-echo "==> iOSDevTools bootstrap"
+echo "==> SwiftDevTools bootstrap"
 
 # --- 1. Homebrew ---
 if ! have brew; then
@@ -64,4 +64,4 @@ else
   echo "ok   installed InjectionNext — launch it from /Applications and open your workspace"
 fi
 
-echo "==> done. Next: add the DevTools SPM package to your app target (see README)."
+echo "==> done. Next: add the SwiftDevTools SPM package to your app target (see README)."
