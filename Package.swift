@@ -22,6 +22,21 @@ let package = Package(
                 .product(name: "Pulse", package: "Pulse"),
                 .product(name: "PulseUI", package: "Pulse")
             ]
+        ),
+        .testTarget(
+            name: "SwiftDevToolsTests",
+            dependencies: [
+                "SwiftDevTools",
+                .product(name: "Pulse", package: "Pulse")
+            ]
+        ),
+        // Separate target: automatic mode swizzles URLSession for the whole process.
+        .testTarget(
+            name: "SwiftDevToolsAutomaticTests",
+            dependencies: [
+                "SwiftDevTools",
+                .product(name: "Pulse", package: "Pulse")
+            ]
         )
     ]
 )
