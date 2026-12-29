@@ -11,23 +11,23 @@ import Pulse
 /// concrete `URLSession` or Pulse type. SwiftDevTools supplies a default
 /// implementation, while applications can inject their own implementation in
 /// tests or when using another networking stack.
-public protocol NetworkTransport: Sendable {
+public protocol NetworkClient: Sendable {
     /// Loads a response for the supplied request.
     func data(for request: URLRequest) async throws -> (Data, URLResponse)
 }
 
-public extension NetworkTransport {
+public extension NetworkClient {
     /// Loads a response for a URL using a default request.
     func data(from url: URL) async throws -> (Data, URLResponse) {
         try await data(for: URLRequest(url: url))
     }
 }
 
-/// Adapts Foundation's URLSession to ``NetworkTransport``.
+/// Adapts Foundation's URLSession to ``NetworkClient``.
 ///
 /// With the default initializer, Debug builds use Pulse's explicit proxy and
 /// Release builds use Foundation directly.
-public struct URLSessionNetworkTransport: NetworkTransport, Sendable {
+public struct URLSessionNetworkClient: NetworkClient, Sendable {
     #if DEBUG
     private enum Session: @unchecked Sendable {
         case pulse(URLSessionProxy)
@@ -39,12 +39,12 @@ public struct URLSessionNetworkTransport: NetworkTransport, Sendable {
     private let session: URLSession
     #endif
 
-    /// Creates a transport using the SDK's currently configured logging mode.
+    /// Creates a client using the SDK's currently configured logging mode.
     public init(configuration: URLSessionConfiguration = .default) {
-        self = SwiftDevToolsNetwork.provider.makeTransport(configuration: configuration)
+        self = SwiftDevToolsNetwork.provider.makeClient(configuration: configuration)
     }
 
-    /// Creates a transport around an existing Foundation session.
+    /// Creates a client around an existing Foundation session.
     ///
     /// Pulse captures this session only if it was created after automatic
     /// registration and uses delegate-based tasks, which `data(for:)` here does
@@ -57,7 +57,7 @@ public struct URLSessionNetworkTransport: NetworkTransport, Sendable {
         #endif
     }
 
-    init(configuration: URLSessionConfiguration, logger: TransportLogger) {
+    init(configuration: URLSessionConfiguration, logger: ClientLogger) {
         let configuration = configuration.copy() as! URLSessionConfiguration
         #if DEBUG
         session = .pulse(URLSessionProxy(configuration: configuration, logger: logger))
@@ -81,7 +81,7 @@ public struct URLSessionNetworkTransport: NetworkTransport, Sendable {
 }
 
 #if DEBUG
-typealias TransportLogger = NetworkLogger
+typealias ClientLogger = NetworkLogger
 
 extension NetworkLogger {
     static func redacting(_ headers: Set<String>) -> NetworkLogger {
@@ -89,29 +89,29 @@ extension NetworkLogger {
     }
 }
 #else
-struct TransportLogger: Sendable {
-    static func redacting(_: Set<String>) -> TransportLogger { TransportLogger() }
+struct ClientLogger: Sendable {
+    static func redacting(_: Set<String>) -> ClientLogger { ClientLogger() }
 }
 #endif
 
-/// Provides the app-scoped transport used by default SDK clients.
+/// Provides the app-scoped client used by default SDK clients.
 public enum SwiftDevToolsNetwork {
-    /// The lazily created, app-scoped transport.
+    /// The lazily created, app-scoped client.
     ///
     /// Configure SwiftDevTools before first access when a non-default
     /// ``URLSessionConfiguration`` or logging mode is required.
-    public static var shared: any NetworkTransport {
-        provider.sharedTransport()
+    public static var shared: any NetworkClient {
+        provider.sharedClient()
     }
 
-    /// Creates an additional transport with the current SDK logging mode.
+    /// Creates an additional client with the current SDK logging mode.
     ///
     /// - parameter configuration: Defaults to the one passed to
     ///   ``SwiftDevTools/enable(networkLogging:sessionConfiguration:redactedHeaders:)``.
-    public static func makeTransport(
+    public static func makeClient(
         configuration: URLSessionConfiguration? = nil
-    ) -> any NetworkTransport {
-        provider.makeTransport(configuration: configuration)
+    ) -> any NetworkClient {
+        provider.makeClient(configuration: configuration)
     }
 
     static func configure(
@@ -126,25 +126,25 @@ public enum SwiftDevToolsNetwork {
         )
     }
 
-    static let provider = NetworkTransportProvider()
+    static let provider = NetworkClientProvider()
 }
 
-/// Holds the settings and the shared transport. Internal so tests can use a
+/// Holds the settings and the shared client. Internal so tests can use a
 /// fresh instance.
-final class NetworkTransportProvider: Sendable {
+final class NetworkClientProvider: Sendable {
     private struct State: Sendable {
         var loggingMode: NetworkLoggingMode = .explicit
         var sessionConfiguration = URLSessionConfiguration.default
-        var logger = TransportLogger.redacting(SwiftDevTools.defaultRedactedHeaders)
-        var sharedTransport: URLSessionNetworkTransport?
+        var logger = ClientLogger.redacting(SwiftDevTools.defaultRedactedHeaders)
+        var sharedClient: URLSessionNetworkClient?
         var isLocked = false
     }
 
     private let state = OSAllocatedUnfairLock(initialState: State())
 
-    /// Used by the SDK's transports and automatic registration, so both redact
+    /// Used by the SDK's clients and automatic registration, so both redact
     /// the same headers.
-    var logger: TransportLogger {
+    var logger: ClientLogger {
         state.withLock { $0.logger }
     }
 
@@ -158,7 +158,7 @@ final class NetworkTransportProvider: Sendable {
         state.withLock { state in
             guard !state.isLocked else {
                 NSLog(
-                    "SwiftDevTools: settings are ignored once a transport exists or automatic logging is on"
+                    "SwiftDevTools: settings are ignored once a client exists or automatic logging is on"
                 )
                 return state.loggingMode == loggingMode
             }
@@ -172,28 +172,28 @@ final class NetworkTransportProvider: Sendable {
         }
     }
 
-    func sharedTransport() -> URLSessionNetworkTransport {
+    func sharedClient() -> URLSessionNetworkClient {
         state.withLock { state in
-            if let sharedTransport = state.sharedTransport {
-                return sharedTransport
+            if let sharedClient = state.sharedClient {
+                return sharedClient
             }
 
             state.isLocked = true
-            let sharedTransport = URLSessionNetworkTransport(
+            let sharedClient = URLSessionNetworkClient(
                 configuration: state.sessionConfiguration,
                 logger: state.logger
             )
-            state.sharedTransport = sharedTransport
-            return sharedTransport
+            state.sharedClient = sharedClient
+            return sharedClient
         }
     }
 
-    func makeTransport(
+    func makeClient(
         configuration: URLSessionConfiguration? = nil
-    ) -> URLSessionNetworkTransport {
+    ) -> URLSessionNetworkClient {
         state.withLock { state in
             state.isLocked = true
-            return URLSessionNetworkTransport(
+            return URLSessionNetworkClient(
                 configuration: configuration ?? state.sessionConfiguration,
                 logger: state.logger
             )

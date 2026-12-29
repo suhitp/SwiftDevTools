@@ -4,7 +4,7 @@ import SwiftDevTools
 #if DEBUG
 import Pulse
 
-/// Covers the SDK transport and a delegate-based session built by other code,
+/// Covers the SDK client and a delegate-based session built by other code,
 /// and checks that calling `enable` twice does not undo Pulse's swizzle.
 @MainActor
 @Test func automaticModeLogsAndRedacts() async throws {

@@ -14,15 +14,15 @@ import Pulse
     #expect(String(decoding: data, as: UTF8.self) == "stub")
 }
 
-@Test func settingsAfterFirstTransportAreIgnored() async throws {
-    let provider = NetworkTransportProvider()
+@Test func settingsAfterFirstClientAreIgnored() async throws {
+    let provider = NetworkClientProvider()
     provider.configure(loggingMode: .explicit, sessionConfiguration: StubProtocol.configuration)
-    _ = provider.sharedTransport()
+    _ = provider.sharedClient()
 
     #expect(provider.configure(loggingMode: .explicit, sessionConfiguration: .ephemeral))
     #expect(!provider.configure(loggingMode: .automatic, sessionConfiguration: .ephemeral))
 
-    let (data, _) = try await provider.makeTransport().data(from: URL(string: "https://locked.test")!)
+    let (data, _) = try await provider.makeClient().data(from: URL(string: "https://locked.test")!)
     #expect(String(decoding: data, as: UTF8.self) == "stub")
 }
 
@@ -56,12 +56,12 @@ import Pulse
     #expect(task.originalRequest?.headers["Authorization"] == "Bearer secret-token")
 }
 
-/// Sends one request through an explicit transport and returns what Pulse stored.
+/// Sends one request through an explicit client and returns what Pulse stored.
 @MainActor
 private func loggedTask(redactedHeaders: Set<String>) async throws -> NetworkTaskEntity {
     // The store outlives a test run, so each request needs its own host.
     let host = "\(UUID().uuidString.lowercased()).test"
-    let provider = NetworkTransportProvider()
+    let provider = NetworkClientProvider()
     provider.configure(
         loggingMode: .explicit,
         sessionConfiguration: StubProtocol.configuration,
@@ -69,7 +69,7 @@ private func loggedTask(redactedHeaders: Set<String>) async throws -> NetworkTas
     )
     var request = URLRequest(url: URL(string: "https://\(host)")!)
     request.setValue("Bearer secret-token", forHTTPHeaderField: "Authorization")
-    _ = try await provider.sharedTransport().data(for: request)
+    _ = try await provider.sharedClient().data(for: request)
 
     // Pulse writes to its store in the background.
     for _ in 0..<50 {

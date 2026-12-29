@@ -7,7 +7,7 @@ A minimal SwiftUI app in MVI architecture showing how SwiftDevTools wires into a
 - **Observation framework** — `@Observable` ViewModel, no `@Published` or `@StateObject`
 - **Inject hot reload** — edit any view and save (⌘S), changes appear instantly without rebuilding
 - **Pulse network logging** — tap "View Logs" to see the captured API request
-- **Protocol-based dependency injection** — `NetworkTransport`, `PostAPIService`, and `PostRepository` are composed with SDK defaults and initializer overrides
+- **Protocol-based dependency injection** — `NetworkClient`, `PostAPIService`, and `PostRepository` are composed with SDK defaults and initializer overrides
 - **Enum-driven ViewState** — single source of truth for all view states
 - **Debug-only safety** — all dev tools compile to no-ops in Release builds
 
@@ -18,7 +18,7 @@ View (PostListView) ──binds──▶ ViewModel (PostListViewModel) ──cal
         │                              │                                       │
      @State                         @Observable                               │
                                                                      Service (PostAPIServiceImpl)
-                                                                      NetworkTransport (SDK-owned, lazy)
+                                                                      NetworkClient (SDK-owned, lazy)
 ```
 
 ## Requirements
@@ -46,7 +46,7 @@ View (PostListView) ──binds──▶ ViewModel (PostListViewModel) ──cal
 **Debug console (Pulse):**
 - Tap "View Logs" in the app toolbar to see the captured API request
 - Or open Pulse Pro on your Mac for real-time remote logging
-- `SwiftDevTools.enable()` is called in `SwiftDevToolsDemoApp.init()`. The API service resolves the SDK-owned lazy `NetworkTransport`, and custom transports or configurations can be injected through its initializer—or configured once with `SwiftDevTools.enable(sessionConfiguration:)`. The view model writes lifecycle messages with `SwiftDevTools.log(...)`. Automatic registration is intentionally not enabled because the demo uses explicit capture.
+- `SwiftDevTools.enable()` is called in `SwiftDevToolsDemoApp.init()`. The API service resolves the SDK-owned lazy `NetworkClient`, and custom clients or configurations can be injected through its initializer—or configured once with `SwiftDevTools.enable(sessionConfiguration:)`. The view model writes lifecycle messages with `SwiftDevTools.log(...)`. Automatic registration is intentionally not enabled because the demo uses explicit capture.
 
 **Chisel at breakpoints:**
 - Add a breakpoint in `PostAPIServiceImpl.fetchPosts`
@@ -84,12 +84,12 @@ struct PostListView: View {
 }
 ```
 
-**PostAPIService** — SDK network transport with test injection:
+**PostAPIService** — SDK network client with test injection:
 ```swift
 struct PostAPIServiceImpl: PostAPIService {
-    private let transport: any NetworkTransport
-    init(transport: any NetworkTransport = SwiftDevToolsNetwork.shared) {
-        self.transport = transport
+    private let client: any NetworkClient
+    init(client: any NetworkClient = SwiftDevToolsNetwork.shared) {
+        self.client = client
     }
 }
 ```
@@ -101,7 +101,7 @@ configuration.timeoutIntervalForRequest = 30
 let service = PostAPIServiceImpl(configuration: configuration)
 ```
 
-To use a `URLSession` you already have, wrap it: `URLSessionNetworkTransport(session: session)`.
+To use a `URLSession` you already have, wrap it: `URLSessionNetworkClient(session: session)`.
 
 **PostRepository** — protocol + implementation:
 ```swift
@@ -134,7 +134,7 @@ SwiftDevToolsDemo/
 
 - **Observation framework**: `@Observable` macro on ViewModel, `@State` in view — no `@Published` or `@StateObject`
 - **MVI**: View binds to ViewModel, ViewModel holds enum ViewState
-- **Protocol injection**: `NetworkTransport`, `PostAPIService`, and `PostRepository` support SDK defaults and initializer injection
+- **Protocol injection**: `NetworkClient`, `PostAPIService`, and `PostRepository` support SDK defaults and initializer injection
 - **Enum ViewState**: `.idle`, `.loading`, `.loaded`, `.empty`, `.error(String)` — exhaustive switching in view
 - **Debug-only**: `#if DEBUG` around dev tool calls; `SwiftDevTools.enable()` does no logging in Release
 - **Inject hot reload**: `@ObserveInjection var inject` + `.enableInjection()` on each view you iterate on

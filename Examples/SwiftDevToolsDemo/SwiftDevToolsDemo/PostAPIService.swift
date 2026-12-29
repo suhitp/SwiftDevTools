@@ -6,14 +6,14 @@ protocol PostAPIService: Sendable {
 }
 
 struct PostAPIServiceImpl: PostAPIService {
-    private let transport: any NetworkTransport
+    private let client: any NetworkClient
 
-    init(transport: any NetworkTransport = SwiftDevToolsNetwork.shared) {
-        self.transport = transport
+    init(client: any NetworkClient = SwiftDevToolsNetwork.shared) {
+        self.client = client
     }
 
     init(configuration: URLSessionConfiguration) {
-        self.init(transport: SwiftDevToolsNetwork.makeTransport(configuration: configuration))
+        self.init(client: SwiftDevToolsNetwork.makeClient(configuration: configuration))
     }
 
     func fetchPosts() async throws -> [Post] {
@@ -21,7 +21,7 @@ struct PostAPIServiceImpl: PostAPIService {
             throw APIError.invalidURL
         }
 
-        let (data, response) = try await transport.data(from: url)
+        let (data, response) = try await client.data(from: url)
         guard let response = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
         }

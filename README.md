@@ -112,11 +112,11 @@ InjectConfiguration.animation = .interactiveSpring()
 
 ### Pulse — network + logs
 
-`SwiftDevTools.enable()` initializes Pulse and configures the SDK-owned default network transport. This is the safe default for services that use the SDK transport:
+`SwiftDevTools.enable()` initializes Pulse and configures the SDK-owned default network client. This is the safe default for services that use the SDK client:
 
 ```swift
-let transport = SwiftDevToolsNetwork.shared
-let (data, response) = try await transport.data(from: url)
+let client = SwiftDevToolsNetwork.shared
+let (data, response) = try await client.data(from: url)
 ```
 
 To customize the session without constructing it yourself:
@@ -133,7 +133,7 @@ If a third-party networking library owns the session and cannot expose it, use a
 SwiftDevTools.enable(networkLogging: .automatic)
 ```
 
-Choose one mode for the process. Automatic registration swizzles Foundation's URLSession initializer, while `URLSessionNetworkTransport` uses Pulse's explicit proxy without swizzling.
+Choose one mode for the process. Automatic registration swizzles Foundation's URLSession initializer, while `URLSessionNetworkClient` uses Pulse's explicit proxy without swizzling.
 
 `Authorization`, `Proxy-Authorization`, `Cookie` and `Set-Cookie` values are redacted in logs. Pass `redactedHeaders:` to `enable` to change this.
 
@@ -154,7 +154,7 @@ struct DebugMenu: View {
 
 **Pulse Pro (Mac app):** real-time remote logging over WiFi. Download from [pulselogger.com](https://pulselogger.com).
 
-Automatic registration records responses only for delegate-based tasks; `async` and completion-handler calls made by other code stay pending. Use `URLSessionNetworkTransport` for reliable capture. Do not enable both modes in the same process.
+Automatic registration records responses only for delegate-based tasks; `async` and completion-handler calls made by other code stay pending. Use `URLSessionNetworkClient` for reliable capture. Do not enable both modes in the same process.
 
 ### InjectionNext — hot reload backend
 

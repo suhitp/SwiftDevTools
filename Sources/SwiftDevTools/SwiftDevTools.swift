@@ -7,7 +7,7 @@ import Pulse
 
 /// Selects how Pulse captures network requests.
 public enum NetworkLoggingMode: Sendable, Equatable {
-    /// Use the SDK's explicit ``URLSessionNetworkTransport``.
+    /// Use the SDK's explicit ``URLSessionNetworkClient``.
     case explicit
 
     /// Swizzle Foundation's delegate-based URLSession initializer.
@@ -15,7 +15,7 @@ public enum NetworkLoggingMode: Sendable, Equatable {
     /// Other code's `async` and completion-handler requests appear in the log
     /// as pending, because Pulse learns of completion only through delegates.
     /// Use this when the networking library creates the URLSession and the
-    /// application cannot inject a ``NetworkTransport``.
+    /// application cannot inject a ``NetworkClient``.
     case automatic
 }
 
@@ -38,7 +38,7 @@ public enum LogLevel: Sendable {
 /// One-line Debug setup for SwiftDevTools.
 ///
 /// Call `SwiftDevTools.enable()` from your `@main` App init (or SceneDelegate).
-/// It initializes Pulse and the SDK's default network transport. In Release,
+/// It initializes Pulse and the SDK's default network client. In Release,
 /// logging is off; the session configuration you pass still applies.
 public enum SwiftDevTools {
 
@@ -52,7 +52,7 @@ public enum SwiftDevTools {
     /// The session is created lazily by ``SwiftDevToolsNetwork/shared``. This
     /// lets applications customize the Foundation configuration without
     /// constructing or passing a URLSession through their API layer. Call it
-    /// before the first transport is created; later settings are ignored.
+    /// before the first client is created; later settings are ignored.
     ///
     /// - parameters:
     ///   - networkLogging: How Pulse captures requests. Debug only.
