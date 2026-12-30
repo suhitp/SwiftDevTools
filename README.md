@@ -65,7 +65,7 @@ import SwiftDevTools
 @main
 struct MyApp: App {
     init() {
-        SwiftDevTools.enable() // no-op in Release — safe to commit
+        SwiftDevTools.enable() // logging is Debug-only — safe to commit
     }
 
     var body: some Scene {
@@ -112,7 +112,32 @@ InjectConfiguration.animation = .interactiveSpring()
 
 ### Pulse — network + logs
 
-`SwiftDevTools.enable()` registers Pulse as the URLSession logger automatically. Two ways to view:
+`SwiftDevTools.enable()` initializes Pulse and configures the SDK-owned default network client. This is the safe default for services that use the SDK client:
+
+```swift
+let client = SwiftDevToolsNetwork.shared
+let (data, response) = try await client.data(from: url)
+```
+
+To customize the session without constructing it yourself:
+
+```swift
+let configuration = URLSessionConfiguration.default
+configuration.timeoutIntervalForRequest = 30
+SwiftDevTools.enable(sessionConfiguration: configuration)
+```
+
+If a third-party networking library owns the session and cannot expose it, use automatic registration instead:
+
+```swift
+SwiftDevTools.enable(networkLogging: .automatic)
+```
+
+Choose one mode for the process. Automatic registration swizzles Foundation's URLSession initializer, while `URLSessionNetworkClient` uses Pulse's explicit proxy without swizzling.
+
+`Authorization`, `Proxy-Authorization`, `Cookie` and `Set-Cookie` values are redacted in logs. Pass `redactedHeaders:` to `enable` to change this.
+
+Store app messages with `SwiftDevTools.log("message")`. Two ways to view the captured data:
 
 **On-device console:**
 ```swift
@@ -121,7 +146,7 @@ import SwiftDevTools
 struct DebugMenu: View {
     var body: some View {
         #if DEBUG
-        SwiftDevTools.DebugConsoleButton() // tap to open
+        DebugConsoleButton() // tap to open
         #endif
     }
 }
@@ -129,7 +154,7 @@ struct DebugMenu: View {
 
 **Pulse Pro (Mac app):** real-time remote logging over WiFi. Download from [pulselogger.com](https://pulselogger.com).
 
-Pulse works with `URLSession`, `Alamofire`, and `Get` automatically.
+Automatic registration records responses only for delegate-based tasks; `async` and completion-handler calls made by other code stay pending. Use `URLSessionNetworkClient` for reliable capture. Do not enable both modes in the same process.
 
 ### InjectionNext — hot reload backend
 

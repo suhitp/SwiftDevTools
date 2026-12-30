@@ -35,9 +35,21 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.SwiftDevToolsDemo
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
-        OTHER_LDFLAGS: "$(inherited) -Xlinker -interposable"
-        EMIT_FRONTEND_COMMAND_LINES: YES
+      configs:
+        Debug:
+          OTHER_LDFLAGS: "$(inherited) -Xlinker -interposable"
+          EMIT_FRONTEND_COMMAND_LINES: YES
 
 packages:
   SwiftDevTools:
     path: ../..
+
+schemes:
+  SwiftDevToolsDemo:
+    build:
+      targets:
+        SwiftDevToolsDemo: all
+    run:
+      config: Debug
+      environmentVariables:
+        INJECTION_PROJECT_ROOT: "$(SRCROOT)"

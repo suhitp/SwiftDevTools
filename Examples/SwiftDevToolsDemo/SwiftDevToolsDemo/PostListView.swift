@@ -1,9 +1,8 @@
-// PostListView.swift
 import SwiftUI
 import SwiftDevTools
-import Inject
 
 struct PostListView: View {
+
     @State private var viewModel: PostListViewModel
 
     init(viewModel: PostListViewModel = PostListViewModel()) {
@@ -23,10 +22,11 @@ struct PostListView: View {
                         #endif
                     }
                     ToolbarItem(placement: .topBarLeading) {
-                        Button("Reload") { viewModel.loadPosts() }
+                        Button("Reload Posts", action: viewModel.reloadPosts)
                     }
                 }
                 .task { viewModel.loadPosts() }
+                .onDisappear { viewModel.cancelLoading() }
         }
         .enableInjection()
     }
@@ -34,24 +34,40 @@ struct PostListView: View {
     @ViewBuilder
     private var content: some View {
         switch viewModel.state {
-        case .idle, .loading:
+        case .idle:
+            ProgressView("Loading…")
+        case .loading:
             if viewModel.posts.isEmpty {
                 ProgressView("Loading…")
+            } else {
+                postList
             }
         case .loaded:
-            ProgressView("Loading…")
-//            List(viewModel.posts) { post in
-//                PostRow(post: post)
-//            }
-//            .listStyle(.plain)
-//            .background(.green)
-//            .refreshable { viewModel.loadPosts() }
-
+            postList
         case .empty:
             ContentUnavailableView("No Posts", systemImage: "tray")
 
         case .error(let message):
             ErrorView(message: message, retry: viewModel.loadPosts)
+        }
+    }
+
+    private var postList: some View {
+        List(viewModel.posts) { post in
+            PostRow(post: post)
+        }
+        .listStyle(.insetGrouped)
+        .listRowSeparatorTint(.red)
+        .listRowSeparator(.visible)
+        .refreshable {
+            await viewModel.refreshPosts()
+        }
+        .overlay(alignment: .top) {
+            if viewModel.state == .loading {
+                ProgressView()
+                    .controlSize(.small)
+                    .padding(.top, 8)
+            }
         }
     }
 }
@@ -96,6 +112,26 @@ struct ErrorView: View {
     }
 }
 
+#if DEBUG
+
 #Preview {
-    PostListView()
+    PostListView(
+        viewModel: PostListViewModel(repository: PreviewPostRepository())
+    )
 }
+
+private struct PreviewPostRepository: PostRepository {
+    func fetchPosts() async throws -> [Post] {
+        [
+            Post(
+                id: 1,
+                userId: 1,
+                title: "Preview post",
+                body: "This content is supplied by the preview repository."
+            )
+        ]
+    }
+}
+#endif
+
+

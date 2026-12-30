@@ -56,8 +56,8 @@ if [[ -d "/Applications/InjectionNext.app" ]]; then
 else
   echo "install InjectionNext (hot reload backend)..."
   TMPDIR=$(mktemp -d)
-  # Latest stable release zip — arm64
-  curl -fsSL "https://github.com/johnno1962/InjectionNext/releases/latest/download/InjectionNext-2.0.1.zip" -o "$TMPDIR/InjectionNext.zip"
+  # Pinned release — arm64
+  curl -fsSL "https://github.com/johnno1962/InjectionNext/releases/download/2.0.1/InjectionNext.zip" -o "$TMPDIR/InjectionNext.zip"
   unzip -q "$TMPDIR/InjectionNext.zip" -d "$TMPDIR"
   mv "$TMPDIR/InjectionNext.app" /Applications/InjectionNext.app
   rm -rf "$TMPDIR"

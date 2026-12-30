@@ -1,7 +1,7 @@
 // Post.swift
 import Foundation
 
-struct Post: Identifiable, Codable, Equatable {
+struct Post: Identifiable, Codable, Equatable, Sendable {
     let id: Int
     let userId: Int
     let title: String
