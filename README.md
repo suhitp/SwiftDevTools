@@ -1,13 +1,13 @@
 # SwiftDevTools
 
-> One package + one script to speed up daily iOS development: hot reload, network logs, and debugger helpers — all Debug-only, zero Release footprint.
+> One package + one script to speed up daily iOS development: hot reload, network logs, and debugger helpers. Hot reload and logging run in Debug builds only. The Pulse libraries are still linked into Release builds.
 
 ## What you get
 
 | Tool | What it does | Ships as |
 |------|--------------|----------|
 | **Inject** | SwiftUI/UIKit hot reload — save code, see changes instantly, no rebuild | SPM library in this package |
-| **Pulse** | In-app network + log console — shake or tap to inspect every request | SPM library in this package |
+| **Pulse** | In-app network + log console — tap a button to inspect requests | SPM library in this package |
 | **InjectionNext** | macOS menu-bar app that powers the hot reload injection | Downloaded by bootstrap script |
 | **Chisel** | LLDB superpowers: `pviews`, `pvc`, `border`, `visualize` | Wired into `~/.lldbinit` |
 | **xcbeautify** | Turns noisy `xcodebuild` output into readable diagnostics | Homebrew |
@@ -26,7 +26,7 @@ cd SwiftDevTools
 ./Scripts/ios-dev-bootstrap.sh
 ```
 
-The script is **idempotent** — safe to re-run. It installs CLI tools, wires Chisel into LLDB, downloads InjectionNext to `/Applications`, and reports which optional GUI apps (Proxyman, RocketSim) are missing.
+The script is **idempotent** — safe to re-run. It installs CLI tools, wires Chisel into LLDB, downloads InjectionNext to `/Applications`.
 
 ### 2. Project setup (once per app)
 
@@ -37,7 +37,7 @@ The script is **idempotent** — safe to re-run. It installs CLI tools, wires Ch
 **SPM `Package.swift`:**
 ```swift
 dependencies: [
-    .package(url: "https://github.com/suhitp/SwiftDevTools.git", from: "0.1.0")
+    .package(url: "https://github.com/suhitp/SwiftDevTools.git", from: "0.3.0")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -234,7 +234,7 @@ struct RootView: View {
         .enableInjection()
         #if DEBUG
         .overlay(alignment: .topTrailing) {
-            SwiftDevTools.DebugConsoleButton()
+            DebugConsoleButton()
                 .padding()
         }
         #endif
@@ -251,12 +251,17 @@ SwiftDevTools/
 ├── Package.swift              # SPM package definition
 ├── Sources/
 │   └── SwiftDevTools/
-│       └── SwiftDevTools.swift   # Inject + Pulse wrapper (DEBUG-only)
+│       ├── SwiftDevTools.swift   # enable, log, DebugConsoleButton
+│       └── NetworkClient.swift   # NetworkClient and Pulse logging
+├── Tests/                        # Package tests
+├── Examples/SwiftDevToolsDemo/   # Demo app
 ├── Config/
 │   └── DevTools-Debug.xcconfig   # Inject linker settings
 ├── Scripts/
-│   └── ios-dev-bootstrap.sh      # One-time machine setup
-├── Docs/                       # Deeper guides
+│   ├── ios-dev-bootstrap.sh      # One-time machine setup
+│   └── verify.sh                 # Tests and demo builds
+├── AGENTS.md                  # Instructions for coding agents
+├── CHANGELOG.md
 ├── LICENSE                     # MIT
 └── README.md                   # This file
 ```
@@ -272,7 +277,7 @@ This project wraps and configures these excellent open source tools — all the 
 | [Inject](https://github.com/krzysztofzablocki/Inject) | Krzysztof Zablocki | Hot reloading API for Swift |
 | [InjectionNext](https://github.com/johnno1962/InjectionNext) | John Holdsworth | macOS app powering the injection |
 | [Pulse](https://github.com/kean/Pulse) | Alexander Grebenyuk | Network logger + debug console |
-| [Chisel](https://github.com/facebook/chisel) | Facebook | LLDB commands for iOS debugging |
+| [Chisel](https://github.com/meta/chisel) | Facebook | LLDB commands for iOS debugging |
 | [simslim](https://github.com/MobAI-App/simslim) | MobAI | Simulator memory optimization |
 | [xcbeautify](https://github.com/co1ncidence/xcbeautify) | Co1ncidence | Readable xcodebuild output |
 | [swiftlint](https://github.com/realm/SwiftLint) | Realm | Swift linting |

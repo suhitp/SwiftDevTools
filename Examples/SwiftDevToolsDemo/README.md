@@ -1,6 +1,6 @@
 # SwiftDevTools Demo
 
-A minimal SwiftUI app in MVI architecture showing how SwiftDevTools wires into a real project. Built with the Observation framework (iOS 17+) targeting iOS 18.
+A minimal SwiftUI app in MVVM architecture showing how SwiftDevTools wires into a real project. Built with the Observation framework (iOS 17+) targeting iOS 18.
 
 ## What it demonstrates
 
@@ -9,7 +9,7 @@ A minimal SwiftUI app in MVI architecture showing how SwiftDevTools wires into a
 - **Pulse network logging** — tap "View Logs" to see the captured API request
 - **Protocol-based dependency injection** — `NetworkClient`, `PostAPIService`, and `PostRepository` are composed with SDK defaults and initializer overrides
 - **Enum-driven ViewState** — single source of truth for all view states
-- **Debug-only safety** — all dev tools compile to no-ops in Release builds
+- **Debug-only safety** — hot reload and logging are off in Release builds
 
 ## Architecture
 
@@ -29,10 +29,8 @@ View (PostListView) ──binds──▶ ViewModel (PostListViewModel) ──cal
 
 ## Run it
 
-1. Create a new iOS App project in Xcode (SwiftUI, iOS 18+)
-2. Add SwiftDevTools: File → Add Package Dependencies → `https://github.com/suhitp/SwiftDevTools.git`
-3. Replace the generated files with the ones in this folder
-4. Build and run (⌘R) on any iOS Simulator
+1. Open `SwiftDevToolsDemo.xcodeproj` in this folder (it uses the package from this repository)
+2. Build and run (⌘R) on any iOS Simulator
 
 ## Activate the tools
 
@@ -133,7 +131,7 @@ SwiftDevToolsDemo/
 ## Key patterns
 
 - **Observation framework**: `@Observable` macro on ViewModel, `@State` in view — no `@Published` or `@StateObject`
-- **MVI**: View binds to ViewModel, ViewModel holds enum ViewState
+- **MVVM**: View binds to ViewModel, ViewModel holds enum ViewState
 - **Protocol injection**: `NetworkClient`, `PostAPIService`, and `PostRepository` support SDK defaults and initializer injection
 - **Enum ViewState**: `.idle`, `.loading`, `.loaded`, `.empty`, `.error(String)` — exhaustive switching in view
 - **Debug-only**: `#if DEBUG` around dev tool calls; `SwiftDevTools.enable()` does no logging in Release
