@@ -21,6 +21,20 @@ Show the command output when reporting. UI changes also need a simulator screens
 - The demo project is generated: edit `Examples/SwiftDevToolsDemo/project.yml`,
   then run `xcodegen generate` there.
 
+## Tools
+
+Only `verify.sh` is required. Use the others if they are installed.
+
+| Job | Use |
+| --- | --- |
+| Build and test | `./Scripts/verify.sh`, Xcode MCP |
+| Edit and see changes in the running app | InjectionNext |
+| Tap and read the screen | Tether command line |
+| Inspect and mock network | Lantern |
+
+- Tether also lists real devices: pass the simulator's ID with `--device` on every command.
+- Lantern can change app data and delete files without asking. Use it on test data.
+
 ## Debugging
 
 Requests logged on a simulator are in SQLite under the app's data container
